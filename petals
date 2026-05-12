@@ -1,0 +1,73 @@
+#!/usr/bin/python3
+import random,os,sys
+from termcolor import colored
+if os.name == 'nt':
+    os.system('color') 
+    
+def get_pos_int(ask="Enter a positive integer> "): 
+    while True:
+        number = input(ask)
+        try:
+            val = int(number)
+            if val < 0:  # if not a positive int print message and ask for input again
+                print("Sorry, input must be a positive integer, try again")
+                continue
+            break
+        except ValueError:
+            print("That's not a number!")     
+    return val
+
+def count_petals(d: [int]) -> int: 
+    # gets a list of dice values and returns the calculated petal number
+    petals = [i%6 for i in [0x6,0x1e,0x78,0x2b4,0x546,0x5e,0x276]] 
+    return (sum(petals[i]%5 for i in d))
+
+def show_dice(d:[int]) -> str:
+    # change a list of ints with 1-6 value into a string of dice 
+    lx = len(d) # How many dice
+    if max(d) > 6 or min(d) < 1: 
+       print(f"{f}: Invalid die value must be 1-6")
+       return ""
+    if lx > 10 or lx < 1: 
+       print(f"{f}: Invalid die count: {lx} must be 1-10")
+       return "" 
+    tops = "┌───────┐ " * lx + '\n'
+    bottoms = "└───────┘ " * lx
+    d_str = tops
+    die =  [["","│       │","│     ● │","│     ● │","│ ●   ● │","│ ●   ● │","│ ●   ● │"], 
+            ["","│   ●   │","│       │","│   ●   │","│       │","│   ●   │","│ ●   ● │"], 
+            ["","│       │","│ ●     │","│ ●     │","│ ●   ● │","│ ●   ● │","│ ●   ● │"]] 
+    for row in die: 
+        d_str += " ".join((row[col]) for col in d) + '\n'  
+    return d_str + bottoms
+
+if __name__ == '__main__': 
+    num_dice = 5
+    if len(sys.argv) > 1: num_dice = int(sys.argv[1]) 
+    winner = 3 
+    correct = 0 
+    num_dice = max(min(num_dice,10),1)
+    winner = max(min(winner,10),1)
+    words = ['zero','one','two','three','four','five','six','seven','eight','nine','ten'] 
+    print("The name of the game is,",
+       colored('Petals Around the Rose','light_magenta'), 
+       "The name is important.") 
+    print(f"I will roll {words[num_dice]} dice and ask you how many petals appear.") 
+    print("Your task is to figure out my rule for determining the number of petals. ") 
+    print(f"When you are correct {words[winner]} times in a row, You Win!")  
+
+    while correct<winner: 
+        b = correct
+        print(colored("\nRolling the Dice!",'light_cyan')) 
+        d = [random.randint(1, 6) for _ in range(num_dice)]
+        print(colored(show_dice(d),'light_green')) 
+        guess = get_pos_int(colored("Your Guess> ",'light_cyan')) 
+        correct = b + 1 if guess == count_petals(d) else 0
+        print(colored("Yes! You are correct.",'light_green')  if b<correct
+           else colored("Sorry Incorrect guess. Please keep trying.",'yellow'))
+        print(colored(f"You have {words[correct]} correct so far",'light_cyan')) 
+        
+    print(colored("\nYou are now a Potentate of the Rose",'light_magenta'))
+    print("Please do not reveal the secret. ;-)")  
+    input("\n<Enter> to Exit")
+    sys.exit(0)
