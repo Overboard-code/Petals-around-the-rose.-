@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 import random,os,sys
-from termcolor import colored
+from termcolor import colored # pip install termcolor
 if os.name == 'nt':
     os.system('color') 
     
